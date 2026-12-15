@@ -2,7 +2,7 @@ name: One-time Digitalkiwi source import
 on:
   push:
     paths:
-      - '.source-transfer/part-5'
+      - '.source-transfer/part-6'
 permissions:
   contents: write
 jobs:
@@ -24,16 +24,18 @@ jobs:
           payload = ''.join((root / '.source-transfer' / f'part-{i}').read_text() for i in range(6))
           contents = json.loads(brotli.decompress(base64.b64decode(payload)).decode('utf-8'))
           for name, body in contents.items():
+              if name.startswith('.github/workflows/'):
+                  continue
               target = root / name
               target.parent.mkdir(parents=True, exist_ok=True)
               target.write_text(body, encoding='utf-8')
           shutil.rmtree('.source-transfer')
-          print(f'Restored {len(contents)} source files')
+          print(f'Restored portfolio source files from {len(contents)}-file package')
           PY
       - name: Commit imported source
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Import complete Digitalkiwi cinematic portfolio source"
+          git commit -m "Import Digitalkiwi cinematic website source"
           git push
